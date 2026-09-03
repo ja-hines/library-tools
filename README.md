@@ -4,7 +4,7 @@ A collection of personal, browser-based tools created to support practical libra
 
 ## Tools
 
-* **[Library Barcode Toolkit](./library-barcode-toolkit/)**  
+* **[Library Barcode Toolkit](./library-barcode-toolkit/library_barcode_toolkit.html)**
   Calculate check digits, audit barcode files, and generate Codabar images locally in your browser.
 
 ## About
