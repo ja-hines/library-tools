@@ -1,0 +1,9 @@
+Barcode,Title,Call Number,Description
+39029022520328,Synthetic example 1,QA76.73.J39,Valid 14-digit barcode
+39029022520321,Synthetic example 2,ZA4080,Invalid check digit
+3902902252032,Synthetic example 3,PS3569.A787,Missing check digit to calculate
+39029022520328,Synthetic example 4,TR897.5,Duplicate of the first barcode
+31951D005158279,Synthetic example 5,HF5548.32,Unsupported alphanumeric format
+319510005433196,Synthetic example 6,PN1993.5,Unsupported numeric length
+,Synthetic example 7,Z699,Blank barcode
+ 39029031501129 ,Synthetic example 8,TK5105.888,Leading and trailing whitespace

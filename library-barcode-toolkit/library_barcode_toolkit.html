@@ -1,0 +1,2252 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Library Barcode Check-Digit and Codabar Toolkit</title>
+    <style>
+      :root {
+        --bg: #f7f8fa;
+        --card-bg: #ffffff;
+        --border: #d0d7de;
+        --primary: #1f6feb;
+        --primary-hover: #1a5fc4;
+        --text: #1b1f24;
+        --muted: #57606a;
+        --error: #cf222e;
+        --success: #1a7f37;
+        --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+          Arial, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        margin: 0;
+        padding: 2rem 1rem;
+        display: flex;
+        justify-content: center;
+      }
+      .skip-link {
+        position: absolute;
+        left: -9999px;
+        top: 0;
+        background: #1f6feb;
+        color: #fff;
+        padding: 0.6rem 1rem;
+        z-index: 100;
+        border-radius: 0 0 8px 0;
+        font-weight: 600;
+      }
+      .skip-link:focus {
+        left: 0;
+      }
+      main {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 2rem;
+        max-width: 960px;
+        width: 100%;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      }
+      h1 {
+        font-size: 1.4rem;
+        margin: 0 0 0.25rem 0;
+      }
+      h2 {
+        font-size: 1.1rem;
+        margin: 2rem 0 0.5rem 0;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border);
+      }
+      h3 {
+        font-size: 0.95rem;
+        margin: 1.2rem 0 0.4rem 0;
+      }
+      p.subtitle {
+        color: var(--muted);
+        font-size: 0.92rem;
+        margin: 0 0 1rem 0;
+        line-height: 1.4;
+      }
+
+      .caution-box {
+        background: #fff8e6;
+        border: 1px solid #f0d98c;
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        font-size: 0.85rem;
+        color: #5c4400;
+        margin-bottom: 1.5rem;
+        line-height: 1.4;
+      }
+
+      label {
+        display: block;
+        font-weight: 600;
+        font-size: 0.9rem;
+        margin-bottom: 0.4rem;
+      }
+      .field-row {
+        display: flex;
+        gap: 0.6rem;
+        margin-bottom: 0.4rem;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      input[type="text"] {
+        flex: 1;
+        min-width: 180px;
+        padding: 0.6rem 0.75rem;
+        font-family: var(--mono);
+        font-size: 1.05rem;
+        letter-spacing: 0.03em;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        outline: none;
+      }
+      input[type="text"]:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.15);
+      }
+      input[aria-invalid="true"] {
+        border-color: var(--error);
+      }
+      input[type="file"] {
+        flex: 1;
+        min-width: 220px;
+        font-size: 0.9rem;
+        padding: 0.4rem;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #fff;
+      }
+      textarea {
+        width: 100%;
+        min-height: 140px;
+        padding: 0.7rem 0.85rem;
+        font-family: var(--mono);
+        font-size: 0.98rem;
+        letter-spacing: 0.02em;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        outline: none;
+        resize: vertical;
+      }
+      textarea:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.15);
+      }
+      select {
+        padding: 0.6rem 0.6rem;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-family: var(--mono);
+        font-size: 0.95rem;
+      }
+      select:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+      button {
+        padding: 0.6rem 1.1rem;
+        background: var(--primary);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: background 0.15s ease;
+        white-space: nowrap;
+      }
+      button:not(:disabled):hover {
+        background: var(--primary-hover);
+      }
+      button:active {
+        transform: translateY(1px);
+      }
+      button:focus-visible,
+      a.skip-link:focus-visible,
+      input:focus-visible,
+      select:focus-visible,
+      textarea:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid #99c2ff;
+        outline-offset: 2px;
+      }
+      button.secondary {
+        background: #f6f8fa;
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+      button.secondary:not(:disabled):hover {
+        background: #eef1f4;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .hint {
+        font-size: 0.8rem;
+        color: var(--muted);
+        margin-bottom: 0.8rem;
+      }
+      .error-msg {
+        color: var(--error);
+        font-size: 0.88rem;
+        margin-top: 0.6rem;
+        min-height: 1em;
+      }
+      .info-msg {
+        color: var(--primary);
+        font-size: 0.85rem;
+        margin-top: 0.5rem;
+        font-weight: 600;
+      }
+      .warn-msg {
+        color: #7a4b00;
+        font-size: 0.85rem;
+        margin-top: 0.5rem;
+        font-weight: 600;
+      }
+      .full-code {
+        font-family: var(--mono);
+        font-size: 1.05rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+
+      #batch-summary {
+        font-size: 0.92rem;
+        font-weight: 600;
+        margin-top: 1rem;
+        min-height: 1.2em;
+      }
+
+      #results-panel {
+        margin-top: 0.6rem;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 1.2rem;
+        background: #fbfcfd;
+      }
+      #results-panel.is-empty {
+        display: none;
+      }
+      .results-actions {
+        display: flex;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .review-note {
+        font-size: 0.8rem;
+        color: var(--muted);
+        margin-top: 0.4rem;
+      }
+      .table-scroll-hint {
+        font-size: 0.78rem;
+        color: var(--muted);
+        margin-top: 0.8rem;
+        display: none;
+      }
+      .table-scroll {
+        overflow-x: auto;
+      }
+      table.results-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 0.6rem;
+        font-size: 0.85rem;
+      }
+      table.results-table caption {
+        text-align: left;
+        font-size: 0.85rem;
+        color: var(--muted);
+        margin-bottom: 0.5rem;
+      }
+      table.results-table th,
+      table.results-table td {
+        border: 1px solid var(--border);
+        padding: 0.4rem 0.55rem;
+        text-align: left;
+        font-family: var(--mono);
+      }
+      table.results-table td.nowrap-cell {
+        white-space: nowrap;
+      }
+      table.results-table td.wrap-cell {
+        font-family: inherit;
+        max-width: 240px;
+        white-space: normal;
+      }
+      table.results-table th {
+        background: #f6f8fa;
+        font-family: inherit;
+        font-weight: 600;
+        position: sticky;
+        top: 0;
+      }
+      table.results-table tr.row-invalid td {
+        background: #fef2f2;
+      }
+      table.results-table tr.row-valid td {
+        background: #f0fdf4;
+      }
+      table.results-table tr.row-calculated td {
+        background: #f0f9ff;
+      }
+      table.results-table tr.row-nonstandard td {
+        background: #fff8e6;
+      }
+      table.results-table tr.row-blank td {
+        background: #f3f2f4;
+      }
+      table.results-table tbody tr.row-hidden {
+        display: none;
+      }
+      .badge {
+        display: inline-block;
+        padding: 0.1rem 0.5rem;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 700;
+      }
+      .badge.valid {
+        background: #dafbe1;
+        color: var(--success);
+      }
+      .badge.invalid {
+        background: #ffebe9;
+        color: var(--error);
+      }
+      .badge.calculated {
+        background: #ddf4ff;
+        color: #0969da;
+      }
+      .badge.nonstandard {
+        background: #fff1c2;
+        color: #7a4b00;
+      }
+      .badge.blank {
+        background: #e6e6e9;
+        color: #57606a;
+      }
+      .badge.dup {
+        background: #f3e8ff;
+        color: #6b21a8;
+        margin-left: 0.3rem;
+      }
+      .expand-row-wrapper {
+        margin-top: 0.7rem;
+        display: flex;
+        justify-content: center;
+      }
+
+      .secondary-tool {
+        margin-top: 1.6rem;
+        padding: 1.2rem;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: #fafafb;
+      }
+      .secondary-tool h2 {
+        font-size: 0.92rem;
+        margin: 0 0 0.4rem 0;
+        padding-top: 0;
+        border-top: none;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        font-weight: 700;
+      }
+      .barcode-output {
+        margin-top: 1rem;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 1rem;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: #ffffff;
+      }
+      .barcode-output.show {
+        display: flex;
+      }
+      .barcode-meta {
+        font-size: 0.82rem;
+        color: var(--muted);
+        text-align: center;
+      }
+      .barcode-warning {
+        font-size: 0.85rem;
+        color: #5c4400;
+        background: #fff8e6;
+        border: 1px solid #f0d98c;
+        border-radius: 8px;
+        padding: 0.6rem 0.85rem;
+        text-align: center;
+        max-width: 480px;
+      }
+      #barcode-canvas {
+        max-width: 100%;
+        image-rendering: pixelated;
+      }
+      .download-row {
+        display: flex;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      details.help-disclosure {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 0.6rem 0.9rem;
+        margin: 0.8rem 0;
+        background: #ffffff;
+      }
+      details.help-disclosure summary {
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.88rem;
+        list-style: none;
+        position: relative;
+        padding-left: 1.2rem;
+      }
+      details.help-disclosure summary::-webkit-details-marker {
+        display: none;
+      }
+      details.help-disclosure summary::before {
+        content: "\25B8";
+        position: absolute;
+        left: 0;
+        transition: transform 0.15s ease;
+        color: var(--primary);
+      }
+      details.help-disclosure[open] summary::before {
+        transform: rotate(90deg);
+      }
+      details.help-disclosure > *:not(summary) {
+        margin-top: 0.7rem;
+      }
+
+      .help-section details.help-disclosure {
+        padding: 0.8rem 1rem;
+      }
+      .help-section section {
+        padding: 0.4rem 0;
+        border-top: 1px solid var(--border);
+      }
+      .help-section section:first-of-type {
+        border-top: none;
+      }
+      .help-section ul {
+        margin: 0.3rem 0;
+        padding-left: 1.3rem;
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+      .help-section p {
+        font-size: 0.85rem;
+        color: var(--muted);
+        line-height: 1.5;
+        margin: 0.3rem 0;
+      }
+
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      footer {
+        margin-top: 1.6rem;
+        font-size: 0.78rem;
+        color: var(--muted);
+        line-height: 1.5;
+        border-top: 1px solid var(--border);
+        padding-top: 1rem;
+      }
+    </style>
+  </head>
+  <body>
+    <a href="#batch-summary" class="skip-link">Skip to results summary</a>
+    <main>
+      <h1>Library Barcode Toolkit (Codabar)</h1>
+      <p class="subtitle">
+        Calculate check digits, audit barcode files, and generate Codabar
+        images, all locally in your browser.
+      </p>
+
+      <div class="caution-box">
+        A matching check digit confirms only that the barcode satisfies this
+        calculation. Verify your institution's barcode method and confirm that
+        the completed barcode is not already assigned before updating Alma or
+        printing a label.
+      </div>
+
+      <h2 id="calc-heading">Check-Digit Calculator &amp; Audit</h2>
+      <p class="hint">
+        Enter one barcode per line.<br />For 13 digit entries, the check digit
+        can be calculated. For 14 digit entries, the check digit can be
+        verified.
+      </p>
+      <label for="batch-input">Barcodes</label>
+      <textarea
+        id="batch-input"
+        aria-describedby="batch-error"
+        placeholder="39029022520328&#10;39029031501129&#10;3902902252032"
+      ></textarea>
+
+      <label for="batch-file-input" style="margin-top: 0.9rem"
+        >Or upload a CSV/text file</label
+      >
+      <div class="field-row">
+        <input
+          type="file"
+          id="batch-file-input"
+          accept=".csv,.txt"
+          aria-describedby="batch-file-error"
+        />
+        <label for="batch-file-column" class="visually-hidden"
+          >Column to read barcodes from</label
+        >
+        <select id="batch-file-column" disabled>
+          <option value="A" selected>Column A</option>
+          <option value="B">Column B</option>
+          <option value="C">Column C</option>
+          <option value="D">Column D</option>
+          <option value="E">Column E</option>
+          <option value="F">Column F</option>
+        </select>
+      </div>
+      <div class="info-msg" id="batch-file-info" aria-live="polite"></div>
+      <div
+        class="warn-msg"
+        id="batch-file-encoding-warning"
+        aria-live="polite"
+      ></div>
+      <div
+        class="error-msg"
+        id="batch-file-error"
+        role="alert"
+        aria-live="polite"
+      ></div>
+
+      <details class="help-disclosure">
+        <summary>CSV upload help: columns, formats, and limits</summary>
+        <p>Accepts .csv or .txt files up to 10 MB and 100,000 rows.</p>
+        <p>
+          If the file includes a header named Barcode, Item Barcode, or Physical
+          Item Barcode (any capitalization), then that column is
+          auto&ndash;detected. Otherwise, select the barcode column manually
+          (A&ndash;F).
+        </p>
+        <p>
+          If present, Call Number, Permanent Call Number, Item Call Number,
+          Description, and Item Description are carried into results and CSV
+          downloads.
+        </p>
+        <p>
+          Quoted fields with commas or line breaks are parsed correctly; an
+          unclosed quoted field triggers an error.
+        </p>
+        <p>
+          All rows are preserved, including blanks; only a single trailing blank
+          line is dropped.
+        </p>
+        <p>
+          Editing the barcode list after upload clears carried&ndash;over
+          metadata and previous results, since row alignment can no longer be
+          guaranteed.
+        </p>
+        <p>
+          Files are read as UTF&ndash;8. If titles or call numbers show
+          unexpected characters after upload, the tool displays an
+          on&ndash;screen advisory automatically. This usually means the source
+          file was saved in a different encoding, such as Windows&ndash;1252;
+          re&ndash;saving it as UTF&ndash;8 CSV typically resolves it.
+        </p>
+        <p>
+          Processing happens entirely in your browser. No data is uploaded,
+          stored, or transmitted.
+        </p>
+      </details>
+
+      <div class="field-row" style="margin-top: 0.6rem">
+        <button id="batch-btn" type="button">Calculate / Verify</button>
+        <button id="batch-clear-btn" type="button" class="secondary">
+          Clear
+        </button>
+      </div>
+      <div
+        class="error-msg"
+        id="batch-error"
+        role="alert"
+        aria-live="polite"
+      ></div>
+
+      <!--
+        Accessibility note (reviewed, intentional): this element is
+        initially empty and uses tabindex="-1" so it is excluded from the
+        normal Tab sequence, since it is a non-interactive status region,
+        not a control. It is a deliberate programmatic focus target:
+        batchSummary.focus() is called after each calculation so the
+        result summary is announced immediately via aria-live="polite"
+        and aria-atomic="true", without adding a routine Tab stop. The
+        div is empty only until a batch is run; once results exist, its
+        text content becomes its accessible name automatically.
+        Automated scanners (e.g. ANDI) may flag "not in tab order" and
+        "no accessible name" here before any calculation has run -- this
+        has been manually reviewed and is expected, not a defect.
+      -->
+      <div
+        id="batch-summary"
+        tabindex="-1"
+        aria-live="polite"
+        aria-atomic="true"
+      ></div>
+
+      <div id="results-panel" class="is-empty">
+        <div class="results-actions">
+          <button id="batch-csv-btn" type="button" class="secondary" disabled>
+            Download All Results
+          </button>
+          <button
+            id="batch-review-csv-btn"
+            type="button"
+            class="secondary"
+            disabled
+          >
+            Download Items Requiring Review
+          </button>
+        </div>
+        <div class="review-note">
+          Includes invalid, calculated, unsupported, blank, and duplicated
+          entries.
+        </div>
+
+        <div class="table-scroll-hint" id="table-scroll-hint">
+          This table scrolls horizontally on narrow screens.
+        </div>
+        <div id="batch-results-container"></div>
+      </div>
+
+      <div class="secondary-tool">
+        <h2 id="image-heading">Codabar Image Generator</h2>
+        <p class="hint" id="image-hint">
+          Enter a complete 14-digit barcode. Start/stop settings must match your
+          library's barcode configuration.
+        </p>
+        <label for="image-input">Full barcode</label>
+        <div class="field-row">
+          <input
+            type="text"
+            id="image-input"
+            inputmode="numeric"
+            autocomplete="off"
+            placeholder="Codabar Barcode #"
+            maxlength="14"
+            aria-describedby="image-hint gen-error"
+          />
+          <label for="start-stop-select" class="visually-hidden"
+            >Start/stop character pair</label
+          >
+          <select id="start-stop-select">
+            <option value="AB" selected>Start A / Stop B</option>
+            <option value="AA">Start A / Stop A</option>
+            <option value="BB">Start B / Stop B</option>
+            <option value="CC">Start C / Stop C</option>
+            <option value="DD">Start D / Stop D</option>
+          </select>
+          <button id="gen-btn" type="button">Generate Image</button>
+        </div>
+        <div
+          class="error-msg"
+          id="gen-error"
+          role="alert"
+          aria-live="polite"
+        ></div>
+
+        <details class="help-disclosure">
+          <summary>Codabar settings, testing, and limitations</summary>
+          <p>
+            Generated barcodes have been successfully scanned with physical
+            barcode readers during testing. Always test printed labels with your
+            institution's scanners, printer, and label stock before operational
+            use. A matching check digit does not guarantee scanner
+            compatibility, and the generated symbol has not been validated
+            against formal barcode-verification hardware or standards-compliance
+            testing.
+          </p>
+          <p>
+            Barcode generation follows the Codabar (NW-7 / USD-4) symbol table
+            with a 1:2 narrow-to-wide ratio, standard inter-character gaps, and
+            quiet zones.
+          </p>
+          <p>
+            The start/stop pair must match the Codabar configuration used by
+            your library's scanners and existing labels. Do not assume Start A /
+            Stop B is correct without confirming.
+          </p>
+          <p>
+            Changing the barcode digits or start/stop characters clears the
+            previously generated image.
+          </p>
+        </details>
+
+        <div class="barcode-output" id="barcode-output">
+          <canvas
+            id="barcode-canvas"
+            role="img"
+            aria-label="No barcode generated yet"
+          ></canvas>
+          <div class="barcode-meta" id="barcode-meta"></div>
+          <div class="barcode-warning" id="barcode-warning">
+            Test before operational use: confirm this image works with your
+            institution's scanners, start/stop configuration, printer, and label
+            stock.
+          </div>
+          <div class="download-row">
+            <button
+              class="secondary"
+              id="download-png-btn"
+              type="button"
+              disabled
+            >
+              Download PNG
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <section class="help-section" aria-labelledby="help-heading">
+        <h2 id="help-heading">Help and Technical Information</h2>
+        <details class="help-disclosure">
+          <summary>Show help and technical information</summary>
+
+          <section>
+            <h3>How check-digit calculation works</h3>
+            <p>
+              Check digits use a weighted mod-10 (Luhn-style) checksum common to
+              library Codabar labels. Starting from the rightmost data digit,
+              double every second digit, subtract 9 from any result over 9, sum
+              all digits, and take the complement to the next multiple of 10.
+              This scheme is common but not universal. Confirm it matches your
+              barcode range before relying on results.
+            </p>
+          </section>
+
+          <section>
+            <h3>Understanding results</h3>
+            <p>
+              Statuses: Check digit matches / does not match (14-digit input,
+              checked against the provided digit); Check digit calculated
+              (13-digit input, no check digit to verify yet; confirm the result
+              against the physical item before updating records); Unsupported
+              Format (contains letters or punctuation, or a length other than 13
+              or 14 digits); Blank (no value present). Each row also carries a
+              stable internal reason code for troubleshooting.
+            </p>
+          </section>
+
+          <section>
+            <h3>Original and normalized barcode values</h3>
+            <p>
+              Original Input preserves the exact value entered or read from
+              file, including any whitespace. Only the Normalized Barcode is
+              trimmed and used for calculation. Any whitespace removed during
+              normalization is disclosed in the result message.
+            </p>
+          </section>
+
+          <section>
+            <h3>Duplicate detection</h3>
+            <p>
+              Batches are checked for duplicate inputs and duplicate calculated
+              barcodes, since a matching checksum doesn't make a duplicate
+              acceptable. Duplicates always appear in the Items Requiring Review
+              export, even when their own check digit matches, and each is
+              annotated with the source row(s) it matches.
+            </p>
+          </section>
+
+          <section>
+            <h3>Privacy and offline operation</h3>
+            <p>
+              This tool runs entirely in your browser once loaded. No external
+              libraries, frameworks, network calls, or Alma connection are used,
+              and no data is transmitted anywhere. CSV downloads are
+              timestamped, UTF-8 BOM-prefixed for Excel compatibility, and
+              protected against formula injection. Changes to Alma records must
+              go through your institution's established workflow.
+            </p>
+          </section>
+        </details>
+      </section>
+
+      <footer>
+        Runs entirely in your browser. No barcode or file data is uploaded or
+        transmitted. Version <span id="footer-version">1.2.1</span>.
+      </footer>
+    </main>
+
+    <script>
+      /**
+       * Library Barcode Check-Digit and Codabar Toolkit
+       * -------------------------------------------------
+       * A single-file, zero-dependency, offline-capable tool for library
+       * staff to calculate/verify mod-10 (Luhn-style) check digits on
+       * numeric item barcodes, audit batches or CSV exports for issues,
+       * and generate Codabar (NW-7 / USD-4) barcode images for printing.
+       *
+       * No external libraries, network calls, or server component are
+       * used. Everything runs client-side in the browser once the page
+       * is loaded. See the in-page "Help and Technical Information"
+       * section for user-facing documentation of check-digit logic,
+       * CSV handling, and duplicate detection.
+       *
+       * A self-test suite is exposed as window.runCodabarToolkitTests()
+       * and can be run from the browser console; see that function near
+       * the end of this script for details.
+       */
+      (function () {
+        "use strict";
+
+        const APP_VERSION = "1.2.1";
+        const RESULTS_PAGE_SIZE = 20;
+        const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024;
+        const MAX_RESULT_ROWS = 100000;
+
+        document.getElementById("footer-version").textContent = APP_VERSION;
+
+        const STATUS_LABELS = {
+          valid: "Check digit matches",
+          invalid: "Check digit does not match",
+          calculated: "Check digit calculated",
+          nonstandard: "Unsupported Format",
+          blank: "Blank",
+        };
+        const REASON_CODES = {
+          valid: "VALID",
+          invalid: "INVALID_CHECK_DIGIT",
+          calculated: "CALCULATED_CHECK_DIGIT",
+          nonstandard_nonnumeric: "NON_NUMERIC",
+          nonstandard_length: "UNSUPPORTED_LENGTH",
+          blank: "BLANK",
+        };
+        const ROW_CLASS_MAP = {
+          valid: "row-valid",
+          invalid: "row-invalid",
+          calculated: "row-calculated",
+          nonstandard: "row-nonstandard",
+          blank: "row-blank",
+        };
+        const HEADER_ALIASES = {
+          barcode: ["barcode", "item barcode", "physical item barcode"],
+          callNumber: [
+            "call number",
+            "permanent call number",
+            "item call number",
+          ],
+          description: ["description", "item description"],
+        };
+
+        function calcCheckDigit(payloadDigits) {
+          let sum = 0;
+          const reversed = [...payloadDigits].reverse();
+          for (let i = 0; i < reversed.length; i++) {
+            let d = reversed[i];
+            if (i % 2 === 0) {
+              d *= 2;
+              if (d > 9) d -= 9;
+            }
+            sum += d;
+          }
+          return (10 - (sum % 10)) % 10;
+        }
+
+        function validateDigitString(raw, allowedLengths) {
+          if (!/^\d+$/.test(raw)) {
+            return { ok: false, message: "Digits only (0-9) are allowed." };
+          }
+          if (!allowedLengths.includes(raw.length)) {
+            return {
+              ok: false,
+              message:
+                "Expected " +
+                allowedLengths.join(" or ") +
+                " digits, got " +
+                raw.length +
+                ".",
+            };
+          }
+          return { ok: true };
+        }
+
+        function analyzeBarcode(raw) {
+          const digits = raw.split("").map(Number);
+          let payload,
+            provided = null;
+          if (raw.length === 14) {
+            payload = digits.slice(0, 13);
+            provided = digits[13];
+          } else {
+            payload = digits;
+          }
+          const calculated = calcCheckDigit(payload);
+          const fullCode = payload.join("") + calculated;
+          return {
+            raw,
+            payload,
+            provided,
+            calculated,
+            fullCode,
+            isValid: provided === null ? null : provided === calculated,
+          };
+        }
+
+        function classifyRaw(raw) {
+          const original = raw || "";
+          const trimmed = original.trim();
+          const hadWhitespace = /\s/.test(original);
+          if (trimmed.length === 0) {
+            return {
+              status: "blank",
+              reasonCode: REASON_CODES.blank,
+              message: "No barcode value present.",
+              original,
+              normalized: "",
+            };
+          }
+          const normalized = trimmed.replace(/\s+/g, "");
+          if (!/^\d+$/.test(normalized)) {
+            return {
+              status: "nonstandard",
+              reasonCode: REASON_CODES.nonstandard_nonnumeric,
+              message:
+                "Contains letters or other non-numeric characters \u2014 cannot be evaluated with this numeric check-digit algorithm.",
+              original,
+              normalized,
+            };
+          }
+          if (normalized.length !== 13 && normalized.length !== 14) {
+            return {
+              status: "nonstandard",
+              reasonCode: REASON_CODES.nonstandard_length,
+              message:
+                "Non-standard length (" +
+                normalized.length +
+                " digits) \u2014 cannot calculate or verify.",
+              original,
+              normalized,
+            };
+          }
+          return { status: null, original, normalized, hadWhitespace };
+        }
+
+        function analyzeRow(raw, meta, sourceRow) {
+          const classification = classifyRaw(raw);
+          const baseMeta = meta || {};
+          const common = {
+            sourceRow: sourceRow,
+            input: classification.original,
+            normalized: classification.normalized || "",
+            title: baseMeta.title || "",
+            callNumber: baseMeta.callNumber || "",
+            description: baseMeta.description || "",
+          };
+          if (classification.status) {
+            return Object.assign({}, common, {
+              status: classification.status,
+              reasonCode: classification.reasonCode,
+              message: classification.message,
+              provided: "",
+              calculated: "",
+              full: "",
+            });
+          }
+          const digits = classification.normalized;
+          const result = analyzeBarcode(digits);
+          let status, reasonCode, message;
+          const whitespaceNote = classification.hadWhitespace
+            ? " Whitespace was ignored during calculation."
+            : "";
+          if (result.isValid === null) {
+            status = "calculated";
+            reasonCode = REASON_CODES.calculated;
+            message = classification.hadWhitespace
+              ? "Check digit calculated. Whitespace was ignored during calculation. Confirm the resulting barcode against the physical item and local barcode range before use."
+              : "Check digit calculated. Confirm the resulting barcode against the physical item and local barcode range before use.";
+          } else if (result.isValid) {
+            status = "valid";
+            reasonCode = REASON_CODES.valid;
+            message = "Check digit matches." + whitespaceNote;
+          } else {
+            status = "invalid";
+            reasonCode = REASON_CODES.invalid;
+            message =
+              "Check digit does not match \u2014 expected " +
+              result.calculated +
+              "." +
+              whitespaceNote;
+          }
+          return Object.assign({}, common, {
+            status,
+            reasonCode,
+            message,
+            provided: result.provided === null ? "\u2014" : result.provided,
+            calculated: result.calculated,
+            full: result.fullCode,
+          });
+        }
+
+        /* Duplicate detection (v1.2.1): Map-based indexes avoid repeatedly
+     scanning the entire result set to locate groups, replacing the prior
+     per-row linear scans. Constructing the per-row list of matching source
+     rows (used in the on-screen and CSV duplicate annotation) may still
+     require substantial work for exceptionally large duplicate groups,
+     since every row in a group of size K lists up to K-1 other matching
+     rows. This remains a worthwhile improvement for realistic Alma export
+     sizes and duplicate-group sizes; it is not claimed to be fully linear
+     in the worst case. */
+        function annotateDuplicates(rows) {
+          const byNormalized = new Map();
+          const byFull = new Map();
+          rows.forEach((r, idx) => {
+            if (r.normalized) {
+              if (!byNormalized.has(r.normalized))
+                byNormalized.set(r.normalized, []);
+              byNormalized.get(r.normalized).push(idx);
+            }
+            if (r.full) {
+              if (!byFull.has(r.full)) byFull.set(r.full, []);
+              byFull.get(r.full).push(idx);
+            }
+          });
+          rows.forEach((r, idx) => {
+            const dupGroups = [];
+            const normGroup = r.normalized
+              ? byNormalized.get(r.normalized)
+              : null;
+            const normDup = normGroup && normGroup.length > 1;
+            if (normDup) {
+              const others = normGroup
+                .filter((i) => i !== idx)
+                .map((i) => rows[i].sourceRow);
+              dupGroups.push("input matches row(s) " + others.join(", "));
+            }
+            const fullGroup = r.full ? byFull.get(r.full) : null;
+            if (fullGroup && fullGroup.length > 1 && !normDup) {
+              const others = fullGroup
+                .filter((i) => i !== idx)
+                .map((i) => rows[i].sourceRow);
+              dupGroups.push(
+                "calculated barcode matches row(s) " + others.join(", "),
+              );
+            }
+            r.duplicateInBatch =
+              dupGroups.length > 0 ? dupGroups.join("; ") : "";
+          });
+          return rows;
+        }
+
+        function requiresReview(row) {
+          return row.status !== "valid" || Boolean(row.duplicateInBatch);
+        }
+
+        function escapeHtml(str) {
+          const div = document.createElement("div");
+          div.textContent = str;
+          return div.innerHTML;
+        }
+
+        function buildTimestamp() {
+          const d = new Date();
+          const pad = (n) => String(n).padStart(2, "0");
+          return (
+            d.getFullYear() +
+            pad(d.getMonth() + 1) +
+            pad(d.getDate()) +
+            "-" +
+            pad(d.getHours()) +
+            pad(d.getMinutes()) +
+            pad(d.getSeconds())
+          );
+        }
+
+        const batchInput = document.getElementById("batch-input");
+        const batchBtn = document.getElementById("batch-btn");
+        const batchCsvBtn = document.getElementById("batch-csv-btn");
+        const batchReviewCsvBtn = document.getElementById(
+          "batch-review-csv-btn",
+        );
+        const batchClearBtn = document.getElementById("batch-clear-btn");
+        const batchError = document.getElementById("batch-error");
+        const batchSummary = document.getElementById("batch-summary");
+        const batchResultsContainer = document.getElementById(
+          "batch-results-container",
+        );
+        const resultsPanel = document.getElementById("results-panel");
+        const tableScrollHint = document.getElementById("table-scroll-hint");
+        const batchFileInput = document.getElementById("batch-file-input");
+        const batchFileColumn = document.getElementById("batch-file-column");
+        const batchFileError = document.getElementById("batch-file-error");
+        const batchFileInfo = document.getElementById("batch-file-info");
+        const batchFileEncodingWarning = document.getElementById(
+          "batch-file-encoding-warning",
+        );
+
+        let lastResults = [];
+        let resultsExpanded = false;
+        let metaByLineIndex = {};
+        let hasTitleColumn = false;
+        let hasCallNumberColumn = false;
+        let hasDescriptionColumn = false;
+        let headerOffset = 0;
+
+        function clearBatchResults() {
+          lastResults = [];
+          resultsExpanded = false;
+          batchResultsContainer.innerHTML = "";
+          batchSummary.textContent = "";
+          tableScrollHint.style.display = "none";
+          batchCsvBtn.disabled = true;
+          batchReviewCsvBtn.disabled = true;
+          resultsPanel.classList.add("is-empty");
+        }
+
+        function clearCarriedMetadata() {
+          metaByLineIndex = {};
+          hasTitleColumn = false;
+          hasCallNumberColumn = false;
+          hasDescriptionColumn = false;
+          headerOffset = 0;
+        }
+
+        function renderResultsTable() {
+          batchResultsContainer.innerHTML = "";
+          if (lastResults.length === 0) return;
+
+          tableScrollHint.style.display = "block";
+          const wrapper = document.createElement("div");
+          wrapper.className = "table-scroll";
+
+          const table = document.createElement("table");
+          table.className = "results-table";
+          table.setAttribute(
+            "aria-label",
+            "Check digit calculation and validation results, in original order",
+          );
+          const titleHeaderCell = hasTitleColumn
+            ? '<th scope="col">Title</th>'
+            : "";
+          const callNumberHeaderCell = hasCallNumberColumn
+            ? '<th scope="col">Call Number</th>'
+            : "";
+          const descriptionHeaderCell = hasDescriptionColumn
+            ? '<th scope="col">Description</th>'
+            : "";
+          table.innerHTML =
+            '<caption class="visually-hidden">Check digit results, original row order preserved</caption>' +
+            "<thead><tr>" +
+            '<th scope="col">Source Row</th>' +
+            '<th scope="col">Original Input</th>' +
+            '<th scope="col">Normalized Barcode</th>' +
+            titleHeaderCell +
+            callNumberHeaderCell +
+            descriptionHeaderCell +
+            '<th scope="col">Full Barcode</th>' +
+            '<th scope="col">Provided Check Digit</th>' +
+            '<th scope="col">Calculated Check Digit</th>' +
+            '<th scope="col">Status</th>' +
+            '<th scope="col">Message</th>' +
+            "</tr></thead>";
+          const tbody = document.createElement("tbody");
+
+          const showAll =
+            resultsExpanded || lastResults.length <= RESULTS_PAGE_SIZE;
+
+          lastResults.forEach((r, idx) => {
+            const tr = document.createElement("tr");
+            tr.className = ROW_CLASS_MAP[r.status] || "row-invalid";
+            if (!showAll && idx >= RESULTS_PAGE_SIZE)
+              tr.classList.add("row-hidden");
+            const badgeLabel =
+              STATUS_LABELS[r.status] || "Check digit does not match";
+            const titleCell = hasTitleColumn
+              ? '<td class="wrap-cell">' + escapeHtml(r.title || "") + "</td>"
+              : "";
+            const callNumberCell = hasCallNumberColumn
+              ? '<td class="wrap-cell">' +
+                escapeHtml(r.callNumber || "") +
+                "</td>"
+              : "";
+            const descriptionCell = hasDescriptionColumn
+              ? '<td class="wrap-cell">' +
+                escapeHtml(r.description || "") +
+                "</td>"
+              : "";
+            const dupBadge = r.duplicateInBatch
+              ? '<span class="badge dup">Duplicate</span>'
+              : "";
+            tr.innerHTML =
+              '<td class="nowrap-cell">' +
+              escapeHtml(String(r.sourceRow)) +
+              "</td>" +
+              '<td class="nowrap-cell">' +
+              escapeHtml(r.input) +
+              "</td>" +
+              '<td class="nowrap-cell">' +
+              escapeHtml(r.normalized) +
+              "</td>" +
+              titleCell +
+              callNumberCell +
+              descriptionCell +
+              '<td class="full-code nowrap-cell">' +
+              escapeHtml(r.full) +
+              "</td>" +
+              '<td class="nowrap-cell">' +
+              escapeHtml(String(r.provided)) +
+              "</td>" +
+              '<td class="nowrap-cell">' +
+              escapeHtml(String(r.calculated)) +
+              "</td>" +
+              '<td class="nowrap-cell"><span class="badge ' +
+              r.status +
+              '">' +
+              badgeLabel +
+              "</span>" +
+              dupBadge +
+              "</td>" +
+              '<td class="wrap-cell">' +
+              escapeHtml(r.message) +
+              (r.duplicateInBatch
+                ? " Duplicate: " + escapeHtml(r.duplicateInBatch) + "."
+                : "") +
+              "</td>";
+            tbody.appendChild(tr);
+          });
+
+          table.appendChild(tbody);
+          wrapper.appendChild(table);
+          batchResultsContainer.appendChild(wrapper);
+
+          if (lastResults.length > RESULTS_PAGE_SIZE) {
+            const expandWrapper = document.createElement("div");
+            expandWrapper.className = "expand-row-wrapper";
+            const toggleBtn = document.createElement("button");
+            toggleBtn.type = "button";
+            toggleBtn.className = "secondary";
+            toggleBtn.textContent = resultsExpanded
+              ? "Show fewer (first " + RESULTS_PAGE_SIZE + ")"
+              : "Show all " + lastResults.length + " results";
+            toggleBtn.setAttribute("aria-expanded", String(resultsExpanded));
+            toggleBtn.addEventListener("click", () => {
+              resultsExpanded = !resultsExpanded;
+              renderResultsTable();
+            });
+            expandWrapper.appendChild(toggleBtn);
+            batchResultsContainer.appendChild(expandWrapper);
+          }
+        }
+
+        function runBatch() {
+          batchError.textContent = "";
+          clearBatchResults();
+
+          if (batchInput.value.trim().length === 0) {
+            batchError.textContent =
+              "Enter at least one barcode, or upload a file above.";
+            return;
+          }
+
+          const lines = batchInput.value.split("\n");
+          const trailingTrimmed =
+            lines[lines.length - 1] === "" ? lines.slice(0, -1) : lines;
+
+          if (trailingTrimmed.length > MAX_RESULT_ROWS) {
+            batchError.textContent =
+              "This input has " +
+              trailingTrimmed.length +
+              " rows, which exceeds the " +
+              MAX_RESULT_ROWS.toLocaleString() +
+              "-row limit. This limit protects browser performance \u2014 split the input into smaller batches.";
+            return;
+          }
+
+          let rows = trailingTrimmed.map((line, idx) => {
+            const meta = metaByLineIndex[idx] || {};
+            const sourceRow = idx + 1 + headerOffset;
+            return analyzeRow(line, meta, sourceRow);
+          });
+          rows = annotateDuplicates(rows);
+
+          lastResults = rows;
+          resultsPanel.classList.remove("is-empty");
+
+          const validCount = rows.filter((r) => r.status === "valid").length;
+          const invalidCount = rows.filter(
+            (r) => r.status === "invalid",
+          ).length;
+          const calculatedCount = rows.filter(
+            (r) => r.status === "calculated",
+          ).length;
+          const nonstandardCount = rows.filter(
+            (r) => r.status === "nonstandard",
+          ).length;
+          const blankCount = rows.filter((r) => r.status === "blank").length;
+          const dupCount = rows.filter((r) => r.duplicateInBatch).length;
+
+          const summaryParts = [
+            validCount + " match",
+            invalidCount + " do not match",
+          ];
+          if (calculatedCount > 0)
+            summaryParts.push(calculatedCount + " calculated");
+          if (nonstandardCount > 0)
+            summaryParts.push(nonstandardCount + " unsupported format");
+          if (blankCount > 0) summaryParts.push(blankCount + " blank");
+          if (dupCount > 0) summaryParts.push(dupCount + " duplicate");
+          batchSummary.textContent =
+            rows.length + " row(s) checked: " + summaryParts.join(", ") + ".";
+          batchSummary.focus();
+
+          renderResultsTable();
+          batchCsvBtn.disabled = false;
+          const reviewRows = rows.filter(requiresReview);
+          batchReviewCsvBtn.disabled = reviewRows.length === 0;
+        }
+
+        function protectCsvCell(value) {
+          const text = String(
+            value === undefined || value === null ? "" : value,
+          );
+          const strippedForCheck = text.replace(/^[\s\t\r\n]+/, "");
+          return /^[=+\-@]/.test(strippedForCheck) ? "'" + text : text;
+        }
+
+        function buildCsvContent(rowsToExport) {
+          const header = [
+            "Source Row",
+            "Original Input",
+            "Normalized Barcode",
+            "Title",
+            "Call Number",
+            "Description",
+            "Full Barcode",
+            "Provided Check Digit",
+            "Calculated Check Digit",
+            "Status",
+            "Reason Code",
+            "Message",
+            "Duplicate in Batch",
+          ];
+          const lines = [header.join(",")];
+          rowsToExport.forEach((r) => {
+            const statusLabel =
+              STATUS_LABELS[r.status] || "Check digit does not match";
+            const cells = [
+              r.sourceRow,
+              r.input,
+              r.normalized,
+              r.title || "",
+              r.callNumber || "",
+              r.description || "",
+              r.full,
+              r.provided,
+              r.calculated,
+              statusLabel,
+              r.reasonCode || "",
+              r.message,
+              r.duplicateInBatch || "",
+            ]
+              .map(protectCsvCell)
+              .map((v) => '"' + v.replace(/"/g, '""') + '"');
+            lines.push(cells.join(","));
+          });
+          return "\uFEFF" + lines.join("\n");
+        }
+
+        function triggerDownload(csvText, filename) {
+          try {
+            const blob = new Blob([csvText], {
+              type: "text/csv;charset=utf-8;",
+            });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+          } catch (e) {
+            batchFileError.textContent =
+              "The download could not be started: " + e.message;
+          }
+        }
+
+        function downloadResultsCsv() {
+          if (lastResults.length === 0) return;
+          triggerDownload(
+            buildCsvContent(lastResults),
+            "codabar-audit-all-" + buildTimestamp() + ".csv",
+          );
+        }
+
+        function downloadReviewCsv() {
+          const reviewRows = lastResults.filter(requiresReview);
+          if (reviewRows.length === 0) return;
+          triggerDownload(
+            buildCsvContent(reviewRows),
+            "codabar-audit-review-" + buildTimestamp() + ".csv",
+          );
+        }
+
+        function parseCsv(text) {
+          const rows = [];
+          let row = [];
+          let field = "";
+          let inQuotes = false;
+          let i = 0;
+          const len = text.length;
+
+          while (i < len) {
+            const ch = text[i];
+            if (inQuotes) {
+              if (ch === '"') {
+                if (text[i + 1] === '"') {
+                  field += '"';
+                  i += 2;
+                  continue;
+                }
+                inQuotes = false;
+                i++;
+                continue;
+              }
+              field += ch;
+              i++;
+              continue;
+            }
+            if (ch === '"') {
+              inQuotes = true;
+              i++;
+              continue;
+            }
+            if (ch === ",") {
+              row.push(field);
+              field = "";
+              i++;
+              continue;
+            }
+            if (ch === "\r") {
+              if (text[i + 1] === "\n") {
+                i++;
+                continue;
+              }
+              row.push(field);
+              rows.push(row);
+              row = [];
+              field = "";
+              i++;
+              continue;
+            }
+            if (ch === "\n") {
+              row.push(field);
+              rows.push(row);
+              row = [];
+              field = "";
+              i++;
+              continue;
+            }
+            field += ch;
+            i++;
+          }
+
+          if (inQuotes) {
+            throw new Error(
+              "The file contains an unclosed quoted field and could not be parsed reliably.",
+            );
+          }
+
+          if (field.length > 0 || row.length > 0) {
+            row.push(field);
+            rows.push(row);
+          }
+
+          if (rows.length > 0) {
+            const last = rows[rows.length - 1];
+            if (last.length === 1 && last[0] === "") rows.pop();
+          }
+          return rows;
+        }
+
+        function stripBom(text) {
+          return text.replace(/^\uFEFF/, "");
+        }
+
+        function columnLetterToIndex(letter) {
+          return letter.charCodeAt(0) - "A".charCodeAt(0);
+        }
+
+        /* Encoding-glitch detection (v1.2.1): this application calls
+     FileReader.readAsText(file) without an explicit encoding argument, so
+     the browser uses UTF-8 by default (readAsText() does accept an optional
+     encoding argument, but this code does not pass one). A file actually
+     saved in a legacy encoding (e.g. Windows-1252) will therefore have its
+     non-ASCII bytes misdecoded into U+FFFD (REPLACEMENT CHARACTER). Rather
+     than attempting byte-level encoding detection, we check the decoded
+     text for U+FFFD and surface a short advisory message so staff know to
+     re-save the export as UTF-8. This is advisory only and never blocks
+     processing. */
+        function detectEncodingGlitch(text) {
+          return text.indexOf("\uFFFD") !== -1;
+        }
+
+        function findColumnIndexByAliases(headerRow, aliasList) {
+          if (!Array.isArray(headerRow)) return -1;
+          for (let i = 0; i < headerRow.length; i++) {
+            const cell = String(headerRow[i] || "")
+              .trim()
+              .toLowerCase();
+            if (aliasList.includes(cell)) return i;
+          }
+          return -1;
+        }
+
+        function extractAllRows(
+          rows,
+          barcodeColumnIndex,
+          titleColumnIndex,
+          callNumberColumnIndex,
+          descriptionColumnIndex,
+        ) {
+          const barcodeLines = [];
+          const metaMap = {};
+          rows.forEach((row, idx) => {
+            if (!Array.isArray(row)) return;
+            const rawCell =
+              barcodeColumnIndex !== -1
+                ? String(row[barcodeColumnIndex] || "")
+                : "";
+            barcodeLines.push(rawCell);
+            const meta = {};
+            if (titleColumnIndex !== -1 && row[titleColumnIndex])
+              meta.title = String(row[titleColumnIndex]).trim();
+            if (callNumberColumnIndex !== -1 && row[callNumberColumnIndex])
+              meta.callNumber = String(row[callNumberColumnIndex]).trim();
+            if (descriptionColumnIndex !== -1 && row[descriptionColumnIndex])
+              meta.description = String(row[descriptionColumnIndex]).trim();
+            metaMap[idx] = meta;
+          });
+          return { barcodeLines, metaMap };
+        }
+
+        function loadBarcodesIntoTextarea(barcodeLines, sourceLabel) {
+          const nonEmptyCount = barcodeLines.filter(
+            (l) => l && l.trim().length > 0,
+          ).length;
+          if (barcodeLines.length === 0) {
+            batchFileError.textContent =
+              "No rows found in " + sourceLabel + ".";
+            batchInput.value = "";
+            return;
+          }
+          if (nonEmptyCount === 0) {
+            batchFileError.textContent =
+              "The selected column in " +
+              sourceLabel +
+              " contains no data. Try a different column above.";
+            batchInput.value = "";
+            return;
+          }
+          batchFileError.textContent = "";
+          batchInput.value = barcodeLines.join("\n");
+        }
+
+        function handleFileSelected(e) {
+          batchFileError.textContent = "";
+          batchFileInfo.textContent = "";
+          batchFileEncodingWarning.textContent = "";
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+
+          if (!/\.(csv|txt)$/i.test(file.name)) {
+            batchFileError.textContent =
+              "Unsupported file type. Please upload a .csv or .txt file.";
+            return;
+          }
+          if (file.size > MAX_FILE_SIZE_BYTES) {
+            batchFileError.textContent =
+              "This file is " +
+              (file.size / (1024 * 1024)).toFixed(1) +
+              " MB, which exceeds the 10 MB limit.";
+            return;
+          }
+
+          clearBatchResults();
+          clearCarriedMetadata();
+
+          const reader = new FileReader();
+          reader.onerror = function () {
+            batchFileError.textContent = "Could not read the selected file.";
+          };
+
+          reader.onload = function (evt) {
+            const rawText = String(evt.target.result);
+            if (detectEncodingGlitch(rawText)) {
+              batchFileEncodingWarning.textContent =
+                "Some characters in this file may not have displayed correctly. " +
+                "If Title, Call Number, or Description values look garbled, try re-saving the export as UTF-8 CSV.";
+            }
+            const text = stripBom(rawText);
+            let allRows;
+            try {
+              allRows = parseCsv(text);
+            } catch (parseErr) {
+              batchFileError.textContent = parseErr.message;
+              return;
+            }
+
+            if (allRows.length === 0) {
+              batchFileError.textContent = "The file appears to be empty.";
+              return;
+            }
+            if (allRows.length - 1 > MAX_RESULT_ROWS) {
+              batchFileError.textContent =
+                "This file has " +
+                (allRows.length - 1) +
+                " data rows, which exceeds the " +
+                MAX_RESULT_ROWS.toLocaleString() +
+                "-row limit.";
+              return;
+            }
+
+            const headerRow = allRows[0];
+            const detectedBarcodeIndex = findColumnIndexByAliases(
+              headerRow,
+              HEADER_ALIASES.barcode,
+            );
+            const detectedTitleIndex = findColumnIndexByAliases(headerRow, [
+              "title",
+            ]);
+            const detectedCallNumberIndex = findColumnIndexByAliases(
+              headerRow,
+              HEADER_ALIASES.callNumber,
+            );
+            const detectedDescriptionIndex = findColumnIndexByAliases(
+              headerRow,
+              HEADER_ALIASES.description,
+            );
+
+            let barcodeColumnIndex, dataRows, sourceLabel;
+
+            if (detectedBarcodeIndex !== -1) {
+              barcodeColumnIndex = detectedBarcodeIndex;
+              dataRows = allRows.slice(1);
+              headerOffset = 1;
+              batchFileColumn.disabled = true;
+              const extras = [];
+              if (detectedTitleIndex !== -1) extras.push("Title");
+              if (detectedCallNumberIndex !== -1) extras.push("Call Number");
+              if (detectedDescriptionIndex !== -1) extras.push("Description");
+              let infoMsg =
+                "Loaded " +
+                (allRows.length - 1) +
+                " rows from " +
+                file.name +
+                ". Barcode column detected automatically.";
+              if (extras.length > 0)
+                infoMsg +=
+                  " " + extras.join(", ") + " will be included in the results.";
+              batchFileInfo.textContent = infoMsg;
+              sourceLabel = file.name;
+            } else {
+              barcodeColumnIndex = columnLetterToIndex(batchFileColumn.value);
+              batchFileColumn.disabled = false;
+              dataRows = allRows;
+              headerOffset = 0;
+              batchFileInfo.textContent =
+                "Barcode column was not detected. Select the correct column above.";
+              sourceLabel = file.name;
+            }
+
+            const { barcodeLines, metaMap } = extractAllRows(
+              dataRows,
+              barcodeColumnIndex,
+              detectedTitleIndex,
+              detectedCallNumberIndex,
+              detectedDescriptionIndex,
+            );
+            metaByLineIndex = metaMap;
+            hasTitleColumn = detectedTitleIndex !== -1;
+            hasCallNumberColumn = detectedCallNumberIndex !== -1;
+            hasDescriptionColumn = detectedDescriptionIndex !== -1;
+            loadBarcodesIntoTextarea(barcodeLines, sourceLabel);
+          };
+
+          reader.readAsText(file);
+        }
+
+        batchInput.addEventListener("input", () => {
+          clearBatchResults();
+          if (Object.keys(metaByLineIndex).length > 0) {
+            clearCarriedMetadata();
+            batchFileInfo.textContent =
+              "The barcode list was edited. Carried-over Title, Call Number, and Description data were cleared.";
+          }
+        });
+
+        batchFileInput.addEventListener("change", handleFileSelected);
+        batchFileColumn.addEventListener("change", () => {
+          clearBatchResults();
+          if (batchFileInput.files && batchFileInput.files[0]) {
+            handleFileSelected({ target: batchFileInput });
+          }
+        });
+        batchBtn.addEventListener("click", runBatch);
+        batchCsvBtn.addEventListener("click", downloadResultsCsv);
+        batchReviewCsvBtn.addEventListener("click", downloadReviewCsv);
+        batchClearBtn.addEventListener("click", () => {
+          batchInput.value = "";
+          batchError.textContent = "";
+          batchFileError.textContent = "";
+          batchFileInfo.textContent = "";
+          batchFileEncodingWarning.textContent = "";
+          batchFileInput.value = "";
+          batchFileColumn.disabled = true;
+          clearBatchResults();
+          clearCarriedMetadata();
+          batchInput.focus();
+        });
+
+        /**
+         * Codabar (NW-7 / USD-4) symbol encoding table.
+         * ------------------------------------------------
+         * Each Codabar character is drawn as 7 alternating bar/space
+         * elements (bar, space, bar, space, bar, space, bar). The 7
+         * values below are read left-to-right and mark which of those
+         * 7 elements is drawn "wide" (1) versus "narrow" (0), using a
+         * fixed 1:2 narrow-to-wide width ratio. A 1-unit gap (also
+         * narrow) always separates adjacent characters, and quiet
+         * zones pad both ends of the full symbol. This table only
+         * covers the digits 0-9, the four special characters
+         * (- $ : / . +), and the four start/stop characters (A-D),
+         * which is the full Codabar character set used by this tool.
+         */
+        const CODABAR_TABLE = {
+          0: [0, 0, 0, 0, 0, 1, 1],
+          1: [0, 0, 0, 0, 1, 1, 0],
+          2: [0, 0, 0, 1, 0, 0, 1],
+          3: [1, 1, 0, 0, 0, 0, 0],
+          4: [0, 0, 1, 0, 0, 1, 0],
+          5: [1, 0, 0, 0, 0, 1, 0],
+          6: [0, 1, 0, 0, 0, 0, 1],
+          7: [0, 1, 0, 0, 1, 0, 0],
+          8: [0, 1, 1, 0, 0, 0, 0],
+          9: [1, 0, 0, 1, 0, 0, 0],
+          "-": [0, 0, 0, 1, 1, 0, 0],
+          $: [0, 0, 1, 1, 0, 0, 0],
+          ":": [1, 0, 0, 0, 1, 0, 1],
+          "/": [1, 0, 1, 0, 0, 0, 1],
+          ".": [1, 0, 1, 0, 1, 0, 0],
+          "+": [0, 0, 1, 0, 1, 0, 1],
+          A: [0, 0, 1, 1, 0, 1, 0],
+          B: [0, 1, 0, 1, 0, 0, 1],
+          C: [0, 0, 0, 1, 0, 1, 1],
+          D: [0, 0, 0, 1, 1, 1, 0],
+        };
+
+        /**
+         * Converts a Codabar string (start char + data digits + stop
+         * char) into a flat list of drawable elements, each tagged as
+         * a "bar" or "space" and marked wide/narrow per CODABAR_TABLE.
+         * A single narrow inter-character gap (a non-drawn "space") is
+         * appended after every character except the last.
+         */
+        function buildElements(text) {
+          const elements = [];
+          for (let ci = 0; ci < text.length; ci++) {
+            const ch = text[ci];
+            const widths = CODABAR_TABLE[ch];
+            if (!widths) throw new Error("Unsupported character: " + ch);
+            const kinds = [
+              "bar",
+              "space",
+              "bar",
+              "space",
+              "bar",
+              "space",
+              "bar",
+            ];
+            for (let i = 0; i < 7; i++)
+              elements.push({ bar: kinds[i] === "bar", wide: widths[i] === 1 });
+            if (ci < text.length - 1)
+              elements.push({ bar: false, wide: false });
+          }
+          return elements;
+        }
+
+        function formatHumanReadable(digits) {
+          return digits;
+        }
+
+        function drawCodabar(canvas, dataDigits, startChar, stopChar) {
+          const NARROW = 2,
+            WIDE = NARROW * 2,
+            BAR_HEIGHT = 90,
+            QUIET_ZONE = NARROW * 10,
+            TEXT_HEIGHT = 26,
+            TOP_MARGIN = 10;
+          const fullText = startChar + dataDigits + stopChar;
+          const elements = buildElements(fullText);
+          const totalWidth = elements.reduce(
+            (sum, el) => sum + (el.wide ? WIDE : NARROW),
+            0,
+          );
+          const logicalWidth = totalWidth + QUIET_ZONE * 2;
+          const logicalHeight = TOP_MARGIN + BAR_HEIGHT + 8 + TEXT_HEIGHT;
+          const dpr = window.devicePixelRatio || 1;
+
+          canvas.width = Math.round(logicalWidth * dpr);
+          canvas.height = Math.round(logicalHeight * dpr);
+          canvas.style.width = logicalWidth + "px";
+          canvas.style.height = logicalHeight + "px";
+
+          const ctx = canvas.getContext("2d");
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, logicalWidth, logicalHeight);
+
+          let x = QUIET_ZONE;
+          ctx.fillStyle = "#000000";
+          for (const el of elements) {
+            const w = el.wide ? WIDE : NARROW;
+            if (el.bar) ctx.fillRect(x, TOP_MARGIN, w, BAR_HEIGHT);
+            x += w;
+          }
+
+          const humanText = formatHumanReadable(dataDigits);
+          ctx.font = 'bold 20px "SFMono-Regular", Consolas, monospace';
+          ctx.textAlign = "center";
+          ctx.textBaseline = "top";
+          ctx.fillText(
+            humanText,
+            logicalWidth / 2,
+            TOP_MARGIN + BAR_HEIGHT + 8,
+          );
+
+          canvas.setAttribute(
+            "aria-label",
+            "Generated Codabar image encoding " +
+              humanText +
+              ", start/stop " +
+              startChar +
+              "/" +
+              stopChar +
+              ". Not verified against scanning hardware.",
+          );
+        }
+
+        const imageInput = document.getElementById("image-input");
+        const genBtn = document.getElementById("gen-btn");
+        const genError = document.getElementById("gen-error");
+        const outputBox = document.getElementById("barcode-output");
+        const barcodeMeta = document.getElementById("barcode-meta");
+        const startStopSelect = document.getElementById("start-stop-select");
+        const downloadPngBtn = document.getElementById("download-png-btn");
+        let lastGeneratedBarcode = "";
+        let lastGeneratedPair = "";
+
+        function invalidateGeneratedImage() {
+          outputBox.classList.remove("show");
+          downloadPngBtn.disabled = true;
+          lastGeneratedBarcode = "";
+          lastGeneratedPair = "";
+        }
+
+        function runGenerate() {
+          const raw = imageInput.value.replace(/\s+/g, "");
+          genError.textContent = "";
+          imageInput.removeAttribute("aria-invalid");
+          invalidateGeneratedImage();
+
+          const check = validateDigitString(raw, [14]);
+          if (!check.ok) {
+            genError.textContent = check.message;
+            imageInput.setAttribute("aria-invalid", "true");
+            return;
+          }
+
+          const result = analyzeBarcode(raw);
+          if (!result.isValid) {
+            genError.textContent =
+              "Check digit does not match \u2014 expected " +
+              result.calculated +
+              ". Correct the barcode before generating an image.";
+            imageInput.setAttribute("aria-invalid", "true");
+            return;
+          }
+
+          const pair = startStopSelect.value;
+          try {
+            const canvas = document.getElementById("barcode-canvas");
+            drawCodabar(canvas, raw, pair[0], pair[1]);
+            outputBox.classList.add("show");
+            barcodeMeta.textContent =
+              "Encoded value: " +
+              raw +
+              " \u2014 Start/stop pair: " +
+              pair[0] +
+              " / " +
+              pair[1];
+            lastGeneratedBarcode = raw;
+            lastGeneratedPair = pair;
+            downloadPngBtn.disabled = false;
+          } catch (e) {
+            genError.textContent = e.message;
+          }
+        }
+
+        genBtn.addEventListener("click", runGenerate);
+        imageInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") runGenerate();
+        });
+        imageInput.addEventListener("input", invalidateGeneratedImage);
+        startStopSelect.addEventListener("change", invalidateGeneratedImage);
+
+        downloadPngBtn.addEventListener("click", () => {
+          if (downloadPngBtn.disabled || !lastGeneratedBarcode) return;
+          try {
+            const canvas = document.getElementById("barcode-canvas");
+            const link = document.createElement("a");
+            link.download =
+              "barcode-" +
+              lastGeneratedBarcode +
+              "-" +
+              lastGeneratedPair +
+              ".png";
+            link.href = canvas.toDataURL("image/png");
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+          } catch (e) {
+            genError.textContent =
+              "The image download could not be started: " + e.message;
+          }
+        });
+
+        window.runCodabarToolkitTests = function () {
+          const results = [];
+          const assertEqual = (name, actual, expected) => {
+            results.push({ name, pass: actual === expected, actual, expected });
+          };
+
+          // ---- Section: check-digit calculation (known-good/known-bad) ----
+
+          const knownValid = [
+            "39029022520328",
+            "39029031501129",
+            "39029029582750",
+            "39029040061461",
+            "39029040061453",
+            "39029032093779",
+            "39029033114152",
+            "31427000001592",
+            "31427000003630",
+            "31427000010353",
+            "32055662201736",
+            "32055662201876",
+            "32061002722936",
+            "30081004838656",
+          ];
+          knownValid.forEach((v) =>
+            assertEqual("valid: " + v, analyzeBarcode(v).isValid, true),
+          );
+
+          const knownInvalid = [
+            "39029022520321",
+            "39029031501120",
+            "31427000001593",
+            "32055662201737",
+          ];
+          knownInvalid.forEach((v) =>
+            assertEqual("invalid: " + v, analyzeBarcode(v).isValid, false),
+          );
+
+          assertEqual(
+            "3902902252032 calculates to 39029022520328",
+            analyzeBarcode("3902902252032").fullCode,
+            "39029022520328",
+          );
+
+          // ---- Section: unsupported / non-numeric / blank input handling ----
+          assertEqual(
+            "unsupported alphanumeric 31951D005158279",
+            classifyRaw("31951D005158279").status,
+            "nonstandard",
+          );
+          assertEqual(
+            "unsupported length 319510005433196",
+            classifyRaw("319510005433196").status,
+            "nonstandard",
+          );
+          assertEqual(
+            "unsupported ABC",
+            classifyRaw("ABC").status,
+            "nonstandard",
+          );
+          assertEqual(
+            "unsupported hyphenated 31427-000001592",
+            classifyRaw("31427-000001592").status,
+            "nonstandard",
+          );
+          assertEqual(
+            "blank whitespace-only",
+            classifyRaw("   ").status,
+            "blank",
+          );
+          assertEqual(
+            "whitespace tolerated internally",
+            classifyRaw("3902902252032 8").status,
+            null,
+          );
+
+          // ---- Section: CSV formula-injection protection (protectCsvCell) ----
+          assertEqual(
+            "protectCsvCell neutralizes =SUM formula",
+            protectCsvCell("=SUM(A1:A2)"),
+            "'=SUM(A1:A2)",
+          );
+          assertEqual(
+            "protectCsvCell neutralizes +1 formula",
+            protectCsvCell("+1+1"),
+            "'+1+1",
+          );
+          assertEqual(
+            "protectCsvCell neutralizes -1 formula",
+            protectCsvCell("-1+1"),
+            "'-1+1",
+          );
+          assertEqual(
+            "protectCsvCell neutralizes @cmd formula",
+            protectCsvCell("@cmd"),
+            "'@cmd",
+          );
+          assertEqual(
+            "protectCsvCell leaves normal text unchanged",
+            protectCsvCell("normal text"),
+            "normal text",
+          );
+          assertEqual(
+            "protectCsvCell leaves plain barcode unchanged",
+            protectCsvCell("39029022520328"),
+            "39029022520328",
+          );
+          assertEqual(
+            "protectCsvCell neutralizes tab-prefixed formula",
+            protectCsvCell("\t=SUM(A1)"),
+            "'\t=SUM(A1)",
+          );
+          assertEqual(
+            "protectCsvCell neutralizes CR-prefixed formula",
+            protectCsvCell("\r+1+1"),
+            "'\r+1+1",
+          );
+          assertEqual(
+            "protectCsvCell neutralizes space-prefixed formula",
+            protectCsvCell("   =SUM(A1)"),
+            "'   =SUM(A1)",
+          );
+
+          // ---- Section: original vs. normalized input preservation ----
+          assertEqual(
+            "original input preserves leading space",
+            analyzeRow("  39029022520328", {}, 1).input,
+            "  39029022520328",
+          );
+          assertEqual(
+            "original input preserves trailing space",
+            analyzeRow("39029022520328  ", {}, 1).input,
+            "39029022520328  ",
+          );
+          assertEqual(
+            "normalized strips leading/trailing space",
+            analyzeRow("  39029022520328  ", {}, 1).normalized,
+            "39029022520328",
+          );
+
+          assertEqual(
+            "leading whitespace is detected",
+            classifyRaw(" 39029022520328").hadWhitespace,
+            true,
+          );
+          assertEqual(
+            "trailing whitespace is detected",
+            classifyRaw("39029022520328 ").hadWhitespace,
+            true,
+          );
+          assertEqual(
+            "no whitespace is not falsely detected",
+            classifyRaw("39029022520328").hadWhitespace,
+            false,
+          );
+
+          // ---- Section: requiresReview() flagging logic ----
+          const validUnique = analyzeRow("39029022520328", {}, 1);
+          assertEqual(
+            "valid unique barcode does not require review",
+            requiresReview(validUnique),
+            false,
+          );
+
+          const invalidBarcode = analyzeRow("39029022520321", {}, 2);
+          assertEqual(
+            "invalid barcode requires review",
+            requiresReview(invalidBarcode),
+            true,
+          );
+
+          const calculatedBarcode = analyzeRow("3902902252032", {}, 3);
+          assertEqual(
+            "calculated (13-digit) barcode requires review",
+            requiresReview(calculatedBarcode),
+            true,
+          );
+
+          const nonstandardBarcode = analyzeRow("ABC", {}, 4);
+          assertEqual(
+            "unsupported-format barcode requires review",
+            requiresReview(nonstandardBarcode),
+            true,
+          );
+
+          const blankBarcode = analyzeRow("", {}, 5);
+          assertEqual(
+            "blank barcode requires review",
+            requiresReview(blankBarcode),
+            true,
+          );
+
+          // ---- Section: duplicate detection (annotateDuplicates) ----
+          const duplicateRows = annotateDuplicates([
+            analyzeRow("39029022520328", {}, 6),
+            analyzeRow("39029022520328", {}, 7),
+          ]);
+          assertEqual(
+            "valid duplicate barcode requires review (row 1)",
+            requiresReview(duplicateRows[0]),
+            true,
+          );
+          assertEqual(
+            "valid duplicate barcode requires review (row 2)",
+            requiresReview(duplicateRows[1]),
+            true,
+          );
+
+          const reviewSet = duplicateRows.filter(requiresReview);
+          assertEqual(
+            "duplicate valid barcodes both appear in review set",
+            reviewSet.length,
+            2,
+          );
+
+          /* Zero-modulus check-digit edge case (v1.2.1, simplified per review
+       feedback): a payload whose weighted sum is an exact multiple of 10
+       must yield a check digit of 0, since (10 - (sum % 10)) % 10 === 0 in
+       that case. '0000000000000' is a direct, deterministic instance of
+       this case and is tested explicitly below; a prior draft additionally
+       ran a brute-force search loop toward this same case, which was
+       redundant and misleadingly suggested a much larger computation than
+       actually occurs, so it has been removed. */
+          assertEqual(
+            "zero-modulus payload 0000000000000 yields check digit 0",
+            calcCheckDigit("0000000000000".split("").map(Number)),
+            0,
+          );
+
+          // ---- Section: CSV parsing (parseCsv) -- quoting and line endings ----
+          const multilineCsv =
+            'Barcode,Title\n39029022520328,"Line one\nLine two"\n';
+          const multilineParsed = parseCsv(multilineCsv);
+          assertEqual(
+            "multi-line quoted field parses as 2 rows (header + 1 data row)",
+            multilineParsed.length,
+            2,
+          );
+          assertEqual(
+            "multi-line quoted field preserves embedded newline",
+            multilineParsed[1][1],
+            "Line one\nLine two",
+          );
+
+          /* Line-ending coverage (v1.2.1 patch): parseCsv() now treats a bare \r
+     (legacy Mac OS line endings) as a row terminator, in addition to the
+     already-supported \n and \r\n. A \r immediately followed by \n is
+     still treated as a single line break, not two. The test below mixes
+     all three line-ending styles in one file, including a \r embedded
+     inside a quoted field, to confirm row-splitting and quoted-field
+     preservation both behave correctly together. */
+          const mixedEolCsv =
+            'Barcode,Title\r39029022520328,"Item\rTitle"\r\n39029031501129,Plain\n39029029582750,Unix';
+          const parsedEol = parseCsv(mixedEolCsv);
+          assertEqual(
+            "mixed line endings (CR, CRLF, LF) parse into 4 total rows",
+            parsedEol.length,
+            4,
+          );
+          assertEqual(
+            "bare CR embedded inside a quoted field is preserved as data",
+            parsedEol[1][1],
+            "Item\rTitle",
+          );
+
+          // ---- Section: DOM/accessibility structure (skip link, live region) ----
+          const summaryEl = document.getElementById("batch-summary");
+          assertEqual("summary live region exists at load", !!summaryEl, true);
+          assertEqual(
+            "summary live region is aria-live polite",
+            summaryEl.getAttribute("aria-live"),
+            "polite",
+          );
+          assertEqual(
+            "summary live region is aria-atomic",
+            summaryEl.getAttribute("aria-atomic"),
+            "true",
+          );
+          assertEqual(
+            "summary is not inside the hidden results panel",
+            document.getElementById("results-panel").contains(summaryEl),
+            false,
+          );
+          const skipLink = document.querySelector("a.skip-link");
+          assertEqual(
+            "skip link targets batch-summary",
+            skipLink ? skipLink.getAttribute("href") : null,
+            "#batch-summary",
+          );
+
+          const passCount = results.filter((r) => r.pass).length;
+          console.table(results);
+          console.log(passCount + " / " + results.length + " tests passed.");
+          return results;
+        };
+      })();
+    </script>
+  </body>
+</html>
