@@ -6,13 +6,19 @@ Paste one or more old Knowledge Center URLs to generate possible replacements. I
 
 **This is a link finder, not a link validator.** It does not check whether suggested pages exist or contain the intended content. Review every result before using it.
 
+## Try it online
+
+**[Launch the Knowledge Center Link Finder](https://ja-hines.github.io/library-tools/knowledge-center-link-finder/)**
+
+The tool runs in your browser. No installation or account is required. Suggested destinations still need to be checked before use.
+
 ## Quick start
 
-1. Open `index.html` in a current browser, or visit the GitHub Pages site if one has been published.
+1. **[Open the live tool](https://ja-hines.github.io/library-tools/knowledge-center-link-finder/)**, or download `index.html` and open it locally.
 2. Paste up to **500** `knowledge.exlibrisgroup.com` URLs, separated by commas or line breaks.
 3. Select **Generate candidates**.
 4. Open each suggested destination and verify the page and, where applicable, the specific `#section` anchor.
-5. Use the copy buttons, **Download CSV**, **Copy CSV** or **Copy JSON** to save results.
+5. Use the copy buttons, **Download CSV**, **Copy CSV**, or **Copy JSON** to save results.
 
 No account, installation, build process, or external JavaScript dependencies are required. Conversion runs locally in your browser. Clicking a destination or search link opens Clarivate's site.
 
@@ -69,12 +75,14 @@ Notes on the formats:
 
 ## GitHub Pages
 
-The application is a single `index.html` file and can be hosted as a static site.
+The application is a single `index.html` file and can be hosted as a static site. In this repository, it lives in `knowledge-center-link-finder/`, alongside other library tools.
 
-1. Put `index.html` at the root of your GitHub repository.
-2. Open **Settings → Pages**.
-3. Choose **Deploy from a branch**, select `main`, and use **/ (root)**.
-4. Save and use the published Pages URL once deployment finishes.
+1. Keep `index.html` in `library-tools/knowledge-center-link-finder/`.
+2. In the **`library-tools` repository**, open **Settings → Pages**.
+3. Under **Build and deployment**, select **Deploy from a branch**, choose `main`, and select **/ (root)**.
+4. Save the settings. Once GitHub Pages publishes the site, open **[the Link Finder](https://ja-hines.github.io/library-tools/knowledge-center-link-finder/)**.
+
+The Pages source is the **repository root**, not the `knowledge-center-link-finder` subfolder. GitHub Pages serves that subfolder's `index.html` at the link above.
 
 You can also download and open `index.html` directly without hosting it.
 
@@ -98,13 +106,13 @@ The application uses embedded CSS and vanilla JavaScript. Its code is organized 
 
 ### Testing
 
-Use **Node.js 20 or later**. There are no packages to install. From the **repository root**, run:
+Use **Node.js 20 or later**. There are no packages to install. From the **`knowledge-center-link-finder` directory**, run:
 
 ```bash
 npm test
 ```
 
-This runs `node --test`, which executes `tests/converter.test.mjs`. The tests read `index.html`, extract the code between the `<conversion-rules>` and `</conversion-rules>` comment markers, and run it in Node. Keep those markers in place, and keep that section free of `document` and `window` references. The tests cover representative conversions, the search fallback and CSV behavior; they do not verify live Knowledge Portal destinations. Browser testing is still needed for layout, keyboard interaction, clipboard behavior, and downloaded files.
+This runs `node --test`, which executes `tests/converter.test.mjs`. The tests read `index.html`, extract the code between the `conversion-rules` comment markers, and run it in Node. Keep those markers in place, and keep that section free of `document` and `window` references. The tests cover representative conversions, the search fallback and CSV behavior; they do not verify live Knowledge Portal destinations. Browser testing is still needed for layout, keyboard interaction, clipboard behavior, and downloaded files.
 
 ## Accessibility and browser support
 
