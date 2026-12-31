@@ -142,6 +142,15 @@ tests/converter.test.mjs    Node tests for conversion and CSV logic
 package.json                Defines the `npm test` script (no dependencies)
 CHANGELOG.md                Release history
 ```
+## AI-Assisted Development
+
+This project was developed by Jeffrey Hines with assistance from
+Microsoft Copilot and Perplexity AI.
+
+AI tools contributed to code generation, debugging, code review,
+testing, and documentation. Jeffrey wrote and modified code,
+tested functionality, refined the design, and made final implementation
+decisions.
 
 ## Disclaimer
 
